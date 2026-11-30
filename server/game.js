@@ -33,10 +33,6 @@ const ROUND_LIMIT_OPTIONS = [0, 20, 30, 40]; // 0 = kein Rundenlimit („Kurzes 
 const VOTE_FIRST_ROUND = 150; // ohne Rundenlimit: nach dieser Runde abstimmen, ob es weitergeht …
 const VOTE_INTERVAL = 25; // … und danach alle 25 Runden erneut
 const TEAMS = ['A', 'B', 'C'];
-// Positionsspiel: Streuung = Gebäude in vielen Regionen; die höchste erfüllte Stufe zählt.
-const POSITION = {
-  spread: [{ regions: 6, points: 2 }, { regions: 4, points: 1 }],
-};
 const BANK_RATE = 3;
 const MARKT_RATE = 2;
 const LOG_LIMIT = 60;
@@ -361,21 +357,10 @@ class Game {
   }
 
   points(playerId) {
-    const p = this.pointsBreakdown(playerId);
-    return p.buildings + p.spread;
-  }
-
-  // Punkte aufgeschlüsselt: Gebäude und Streuungs-Bonus.
-  pointsBreakdown(playerId) {
-    let buildings = 0;
-    const regions = new Set();
-    for (const t of this.tiles) {
-      if (!t.building || t.building.owner !== playerId) continue;
-      buildings += BUILDINGS[t.building.type].points;
-      if (t.region) regions.add(t.region);
-    }
-    const tier = POSITION.spread.find((s) => regions.size >= s.regions);
-    return { buildings, spread: tier ? tier.points : 0, regions: regions.size };
+    return this.tiles.reduce((sum, t) => {
+      if (t.building && t.building.owner === playerId) sum += BUILDINGS[t.building.type].points;
+      return sum;
+    }, 0);
   }
 
   // Ertrag eines Gebäudes pro Treffer. Dorf und Hafen: Qualität halbiert (aufgerundet), Stadt: volle Qualität.
@@ -1266,7 +1251,6 @@ class Game {
         // Eigene Rohstoffe und die von Teammitgliedern sind sichtbar, alle anderen nur als Summe.
         resources: p.id === viewerId || (this.teamsEnabled && this.allies(p.id, viewerId)) ? p.resources : null,
         hasMarkt: this.hasMarkt(p.id),
-        pointsBreakdown: this.pointsBreakdown(p.id),
         team: p.team || null,
         bankRate: this.bankRate(p.id),
       })),
@@ -1276,4 +1260,4 @@ class Game {
   }
 }
 
-module.exports = { Game, GameError, BUILDINGS, RESOURCES, START_RESOURCES, TERRAIN_DIE, CONQUEST, HOST_HANDOVER_MS, POSITION };
+module.exports = { Game, GameError, BUILDINGS, RESOURCES, START_RESOURCES, TERRAIN_DIE, CONQUEST, HOST_HANDOVER_MS };

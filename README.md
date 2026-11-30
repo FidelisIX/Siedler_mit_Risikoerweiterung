@@ -37,8 +37,6 @@ Client: reines HTML/CSS/JavaScript mit SVG-Hexkarte. Der Server prüft alle Spie
   | normal   | 1            | 2     |
   | reich    | 2            | 3     |
 
-- **Streuungs-Bonus:** Gebäude in mindestens 4 der 6 Regionen +1 Punkt, in allen 6 Regionen +2 Punkte
-  (Anzeige 🗺️ in der Spielerliste).
 - **Gebäude** (ein Gebäude pro Feld):
 
   | Gebäude   | Kosten                              | Punkte | Wo?                                          | Wirkung                       |

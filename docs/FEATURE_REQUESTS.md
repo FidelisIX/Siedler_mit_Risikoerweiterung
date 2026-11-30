@@ -55,7 +55,8 @@ Wünsche und Ideen für neue Funktionen. Neue Einträge oben bei „Offen“ erg
 - **Status:** Umgesetzt
 - **Umsetzung:**
   - Feldqualität karg/normal/reich, je Region gleich viele reiche und karge Felder; Dorf/Hafen 1/1/2, Stadt 1/2/3.
-  - Streuungs-Bonus: +1 Punkt ab 4 Regionen, +2 bei allen 6.
+  - Streuungs-Bonus (+1 Punkt ab 4 Regionen, +2 bei allen 6) wurde gebaut und am 2026-11-30 wieder **entfernt**
+    (Entscheidung Simon). Es zählen nur noch die Punkte der Gebäude.
   - Viertel-Bonus (+1 je Dreieck aus drei eigenen Gebäuden) wurde gebaut und wieder **entfernt**: In 200 Bot-Partien
     brachte er Siegern im Schnitt 3,3 und bis zu 10 Punkte und überwog alles andere (Entscheidung Simon, 2026-11-30).
   - Bots bevorzugen reiche Felder. Tests: `test/game.test.js` (Positionsspiel).
