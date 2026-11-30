@@ -189,3 +189,9 @@ th { font-weight: 600; color: var(--muted); }
 .ally-resources { flex-basis: 100%; padding-left: 22px; font-size: .9rem; color: var(--muted); }
 .team-scores { display: flex; flex-wrap: wrap; gap: 6px; }
 .team-score { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: .8rem; font-weight: 600; }
+
+/* Feldqualität */
+.quality-label { font-size: 11px; letter-spacing: 2px; paint-order: stroke; stroke: rgba(0, 0, 0, .55); stroke-width: 2px; }
+.quality-label.q1 { fill: #ced4da; }
+.quality-label.q2 { fill: #fff; }
+.quality-label.q3 { fill: #ffd43b; font-size: 13px; }

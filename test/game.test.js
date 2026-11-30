@@ -708,13 +708,19 @@ test('Teams: Punkte werden addiert, Ziel wächst mit der Teamgröße', () => {
   assert.equal(game.teamTarget('team:A'), 20);
   assert.equal(game.teamTarget('team:B'), 10);
   const free = game.tiles.filter((t) => !t.building && game.isPlayable(t));
-  // Team A: 2 Start-Siedlungen je Spieler (4) + 5 Monumente (15) = 19 → noch nicht am Ziel
-  for (const t of free.slice(0, 5)) t.building = { type: 'monument', owner: 'p2' };
+  // Team A knapp unter das Ziel bringen (Viertel- und Streuungs-Bonus zählen mit)
+  let next = 0;
+  while (game.teamPoints('team:A') < 19) {
+    free[next].building = { type: 'monument', owner: 'p2' };
+    if (game.teamPoints('team:A') > 19) free[next].building = null;
+    next++;
+  }
+  assert.equal(game.teamPoints('team:A'), 19, 'Summe aus beiden Spielern');
   const current = game.currentPlayer();
   game.roll(current.id);
   game.endTurn(current.id);
   assert.equal(game.phase, 'main');
-  free[5].building = { type: 'dorf', owner: 'p0' }; // 20 Punkte
+  while (game.teamPoints('team:A') < 20) free[next++].building = { type: 'dorf', owner: 'p0' };
   while (game.teamOf(game.currentPlayer().id) !== 'team:A') {
     game.roll(game.currentPlayer().id);
     game.endTurn(game.currentPlayer().id);
@@ -821,4 +827,67 @@ test('Sicherung mit alten Gebäudenamen (siedlung/gut) wird beim Laden umgerechn
   const types = restored.tiles.filter((t) => t.building).map((t) => t.building.type);
   assert.ok(types.includes('stadt') && types.includes('dorf') && !types.includes('siedlung') && !types.includes('gut'));
   assert.deepEqual(restored.players[0].stats.built, { dorf: 2, stadt: 1 });
+});
+
+// ---------- Positionsspiel: Feldqualität, Viertel, Streuung ----------
+
+test('Feldqualität: jede Region hat gleich viele reiche und karge Felder, Wasser/Ödland keine Qualität', () => {
+  for (const choice of [{ kind: 'random' }, { kind: 'kontinent' }, { kind: 'preset', id: 'lagune' }]) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const tiles = buildBoard(choice, 4, seeded(seed));
+      const count = (region, q) => tiles.filter((t) => t.region === region && t.quality === q).length;
+      for (let region = 1; region <= 6; region++) {
+        assert.equal(count(region, 3), count(1, 3), `${choice.kind}: reiche Felder in Region ${region}`);
+        assert.equal(count(region, 1), count(1, 1), `${choice.kind}: karge Felder in Region ${region}`);
+        assert.ok(count(region, 3) >= 1);
+      }
+      assert.ok(tiles.filter((t) => t.terrain === 'wasser' || t.terrain === 'oedland').every((t) => t.quality === undefined));
+    }
+  }
+});
+
+test('Feldqualität: Dorf und Hafen ½ (aufgerundet), Stadt voll; ohne Qualität wie normal', () => {
+  const game = newGame(2);
+  game.start('p0');
+  const tile = game.tiles.find((t) => game.isPlayable(t));
+  const prod = (type, quality) => game.productionOf(Object.assign(tile, { building: { type, owner: 'p0' }, quality }));
+  assert.deepEqual([1, 2, 3].map((q) => prod('dorf', q)), [1, 1, 2]);
+  assert.deepEqual([1, 2, 3].map((q) => prod('hafen', q)), [1, 1, 2]);
+  assert.deepEqual([1, 2, 3].map((q) => prod('stadt', q)), [1, 2, 3]);
+  assert.equal(prod('stadt', undefined), 2, 'ältere Sicherungen ohne Qualität');
+  assert.equal(prod('markt', 3), 0);
+});
+
+test('Viertel: drei gegenseitig benachbarte eigene Landgebäude geben +1 Punkt je Dreieck', () => {
+  const tiles = Array.from({ length: 30 }, (_, i) => ({ q: i % 6, r: Math.floor(i / 6), terrain: 'acker' }));
+  const game = newGame(2, seeded(1), { kind: 'custom', map: { name: 'Feld', tiles } });
+  game.start('p0');
+  for (const t of game.tiles) t.building = null;
+  const put = (id, owner = 'p0', type = 'dorf') => { game.getTile(id).building = { type, owner }; };
+  put('0,0'); put('1,0');
+  assert.equal(game.pointsBreakdown('p0').quarterCount, 0);
+  put('0,1'); // (0,0), (1,0), (0,1) sind gegenseitig benachbart
+  assert.equal(game.pointsBreakdown('p0').quarterCount, 1);
+  put('1,1'); // Raute = zwei Dreiecke
+  assert.equal(game.pointsBreakdown('p0').quarterCount, 2);
+  put('2,0', 'p1'); // fremde Gebäude zählen nicht
+  assert.equal(game.pointsBreakdown('p0').quarterCount, 2);
+  assert.equal(game.points('p0'), 4 + 2);
+});
+
+test('Streuung: Gebäude in 4 Regionen +1, in allen 6 Regionen +2', () => {
+  const game = newGame(2);
+  game.start('p0');
+  for (const t of game.tiles) t.building = null;
+  const inRegion = (region) => game.tiles.find((t) => t.region === region && game.isPlayable(t) && !t.building);
+  for (const region of [1, 2, 3]) inRegion(region).building = { type: 'dorf', owner: 'p0' };
+  assert.equal(game.pointsBreakdown('p0').spread, 0);
+  inRegion(4).building = { type: 'dorf', owner: 'p0' };
+  assert.equal(game.pointsBreakdown('p0').spread, 1);
+  inRegion(5).building = { type: 'dorf', owner: 'p0' };
+  inRegion(6).building = { type: 'dorf', owner: 'p0' };
+  const b = game.pointsBreakdown('p0');
+  assert.equal(b.regions, 6);
+  assert.equal(b.spread, 2);
+  assert.equal(game.points('p0'), b.buildings + b.quarters + 2);
 });

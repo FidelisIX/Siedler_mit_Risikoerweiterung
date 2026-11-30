@@ -33,6 +33,12 @@ const ROUND_LIMIT_OPTIONS = [0, 20, 30, 40]; // 0 = kein Rundenlimit („Kurzes 
 const VOTE_FIRST_ROUND = 150; // ohne Rundenlimit: nach dieser Runde abstimmen, ob es weitergeht …
 const VOTE_INTERVAL = 25; // … und danach alle 25 Runden erneut
 const TEAMS = ['A', 'B', 'C'];
+// Positionsspiel: Viertel = drei eigene, gegenseitig benachbarte Landgebäude; Streuung = Gebäude in vielen Regionen.
+const POSITION = {
+  quarterPoints: 1, // je Viertel
+  spread: [{ regions: 6, points: 2 }, { regions: 4, points: 1 }], // höchste erfüllte Stufe zählt
+};
+const HEX_DIRECTIONS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
 const BANK_RATE = 3;
 const MARKT_RATE = 2;
 const LOG_LIMIT = 60;
@@ -353,10 +359,57 @@ class Game {
   }
 
   points(playerId) {
-    return this.tiles.reduce((sum, t) => {
-      if (t.building && t.building.owner === playerId) sum += BUILDINGS[t.building.type].points;
-      return sum;
-    }, 0);
+    const p = this.pointsBreakdown(playerId);
+    return p.buildings + p.quarters + p.spread;
+  }
+
+  // Punkte aufgeschlüsselt: Gebäude, Viertel-Bonus und Streuungs-Bonus.
+  pointsBreakdown(playerId) {
+    let buildings = 0;
+    const regions = new Set();
+    const land = new Set();
+    for (const t of this.tiles) {
+      if (!t.building || t.building.owner !== playerId) continue;
+      buildings += BUILDINGS[t.building.type].points;
+      if (t.region) regions.add(t.region);
+      if (t.terrain !== 'wasser') land.add(t.id);
+    }
+    const quarterCount = this.countQuarters(land);
+    const tier = POSITION.spread.find((s) => regions.size >= s.regions);
+    return {
+      buildings,
+      quarters: quarterCount * POSITION.quarterPoints,
+      quarterCount,
+      spread: tier ? tier.points : 0,
+      regions: regions.size,
+    };
+  }
+
+  // Dreiecke aus drei gegenseitig benachbarten Feldern; überlappende Dreiecke zählen einzeln.
+  countQuarters(ids) {
+    const seen = new Set();
+    for (const id of ids) {
+      const [q, r] = id.split(',').map(Number);
+      for (let i = 0; i < 6; i++) {
+        const [dq1, dr1] = HEX_DIRECTIONS[i];
+        const [dq2, dr2] = HEX_DIRECTIONS[(i + 1) % 6];
+        const b = `${q + dq1},${r + dr1}`;
+        const c = `${q + dq2},${r + dr2}`;
+        if (ids.has(b) && ids.has(c)) seen.add([id, b, c].sort().join('|'));
+      }
+    }
+    return seen.size;
+  }
+
+  // Ertrag eines Gebäudes pro Treffer. Dorf und Hafen: Qualität halbiert (aufgerundet), Stadt: volle Qualität.
+  // Felder ohne Qualität (Wasser, ältere Sicherungen) zählen wie normale Felder.
+  productionOf(tile) {
+    const base = BUILDINGS[tile.building.type].production;
+    if (!base) return 0;
+    const quality = tile.quality || 2;
+    if (tile.building.type === 'stadt') return quality;
+    if (tile.building.type === 'dorf' || tile.building.type === 'hafen') return Math.ceil(quality / 2);
+    return base;
   }
 
   // ---------- Lobby ----------
@@ -634,7 +687,7 @@ class Game {
     const gains = {};
     for (const tile of this.tiles) {
       if (!tile.building) continue;
-      const production = BUILDINGS[tile.building.type].production;
+      const production = this.productionOf(tile);
       if (!production) continue;
       let hits;
       if (face === 'stern') {
@@ -1222,6 +1275,7 @@ class Game {
         // Eigene Rohstoffe und die von Teammitgliedern sind sichtbar, alle anderen nur als Summe.
         resources: p.id === viewerId || (this.teamsEnabled && this.allies(p.id, viewerId)) ? p.resources : null,
         hasMarkt: this.hasMarkt(p.id),
+        pointsBreakdown: this.pointsBreakdown(p.id),
         team: p.team || null,
         bankRate: this.bankRate(p.id),
       })),
@@ -1231,4 +1285,4 @@ class Game {
   }
 }
 
-module.exports = { Game, GameError, BUILDINGS, RESOURCES, START_RESOURCES, TERRAIN_DIE, CONQUEST, HOST_HANDOVER_MS };
+module.exports = { Game, GameError, BUILDINGS, RESOURCES, START_RESOURCES, TERRAIN_DIE, CONQUEST, HOST_HANDOVER_MS, POSITION };

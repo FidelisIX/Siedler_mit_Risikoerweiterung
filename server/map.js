@@ -197,6 +197,22 @@ function assignTerrains(tiles, rng) {
   }
 }
 
+// Feldqualität (Platzwahl): bebaubares Land ist karg (1), normal (2) oder reich (3). Jede Region bekommt
+// gleich viele reiche und karge Felder, damit kein Würfelergebnis bevorzugt ist.
+const QUALITY_SHARE = 0.25; // Anteil reicher bzw. karger Felder (bezogen auf die kleinste Region)
+
+function assignQuality(tiles, rng) {
+  const byRegion = [];
+  for (let region = 1; region <= REGIONS; region++) {
+    byRegion.push(shuffle(tiles.filter((t) => t.region === region && isPlayableLand(t.terrain)), rng));
+  }
+  const smallest = Math.min(...byRegion.map((list) => list.length));
+  const each = Math.max(1, Math.floor(smallest * QUALITY_SHARE));
+  for (const list of byRegion) {
+    list.forEach((tile, i) => { tile.quality = i < each ? 3 : i < 2 * each ? 1 : 2; });
+  }
+}
+
 function validateCustomMap(input) {
   if (!input || typeof input !== 'object' || !Array.isArray(input.tiles)) throw new MapError('Ungültige Karte.');
   const name = String(input.name || 'Eigene Karte').trim().slice(0, 40) || 'Eigene Karte';
@@ -245,6 +261,7 @@ function buildBoard(choice, playerCount, rng) {
   }));
   assignRegions(tiles);
   assignTerrains(tiles, rng);
+  assignQuality(tiles, rng);
   return tiles;
 }
 

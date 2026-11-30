@@ -56,7 +56,11 @@ function tryBuild(game, bot, stats, rng) {
   if (!options.length) return false;
   // Meist das Wichtigste bauen, manchmal etwas Zufälliges – so kommen alle Gebäude vor.
   const type = rng() < 0.7 ? options[0] : pick(options, rng);
-  return attempt(game, stats, `bauen:${type}`, () => game.build(bot.id, { type, tileId: pick(valid[type], rng) }));
+  // Meist das Feld mit der besten Qualität nehmen (Platzwahl), sonst ein zufälliges
+  const targets = valid[type];
+  const best = Math.max(...targets.map((id) => game.getTile(id).quality || 0));
+  const tileId = rng() < 0.7 ? pick(targets.filter((id) => (game.getTile(id).quality || 0) === best), rng) : pick(targets, rng);
+  return attempt(game, stats, `bauen:${type}`, () => game.build(bot.id, { type, tileId }));
 }
 
 function tryMilitary(game, bot, stats, rng) {

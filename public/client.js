@@ -307,8 +307,11 @@ function onTileClick(tile) {
   }
 }
 
+const QUALITY_LABEL = { 1: 'karg (Stadt 1, Dorf 1)', 2: 'normal (Stadt 2, Dorf 1)', 3: 'reich (Stadt 3, Dorf 2)' };
+
 function tileTitle(tile, terrain) {
   let title = `${terrain.label}${tile.region ? ` · Region ${tile.region}` : ''}`;
+  if (tile.quality) title += ` · ${QUALITY_LABEL[tile.quality]}`;
   if (tile.building) {
     title += ` · ${state.buildings[tile.building.type]?.name || tile.building.type} von ${playerById(tile.building.owner).name}`;
     if (state.conquest && tile.terrain !== 'wasser') {
@@ -336,6 +339,10 @@ function renderBoard() {
     const title = svg('title', {}, tileTitle(tile, terrain));
     g.append(title, svg('polygon', { points: Hex.corners(x, y), fill: terrain.color }));
     if (tile.region) g.append(svg('text', { x, y: y - HEX_SIZE * 0.52, 'text-anchor': 'middle', class: 'region-label' }, tile.region));
+    // Feldqualität als Punkte am unteren Rand: ● karg, ●● normal, ●●● reich
+    if (tile.quality) {
+      g.append(svg('text', { x, y: y + HEX_SIZE * 0.82, 'text-anchor': 'middle', class: `quality-label q${tile.quality}` }, '●'.repeat(tile.quality)));
+    }
     if (tile.building) {
       const owner = playerById(tile.building.owner);
       g.append(svg('circle', { cx: x, cy: y + 6, r: HEX_SIZE * 0.58, fill: owner.color, stroke: '#fff', 'stroke-width': 3 }));
@@ -383,7 +390,11 @@ function renderPlayers() {
     const status = p.removed ? ' – entfernt' : p.eliminated ? ' – 💀 besiegt' : p.connected ? '' : ' – getrennt';
     const team = `${p.team ? `[${p.team}] ` : ''}${p.bot ? '🤖 ' : ''}`;
     li.append(dot, el('span', {}, `${team}${p.id === state.hostId ? '👑 ' : ''}${p.name}${p.id === state.you ? ' (du)' : ''}${status}`));
-    li.append(el('span', { class: 'meta' }, `${p.points} Pkt · ${p.resourceCount} Rohst.${p.hasMarkt ? ' · ⚖️' : ''}`));
+    const b = p.pointsBreakdown;
+    const bonus = [b.quarters ? `🏘️+${b.quarters}` : '', b.spread ? `🗺️+${b.spread}` : ''].filter(Boolean).join(' ');
+    const meta = el('span', { class: 'meta' }, `${p.points} Pkt${bonus ? ` (${bonus})` : ''} · ${p.resourceCount} Rohst.${p.hasMarkt ? ' · ⚖️' : ''}`);
+    meta.title = `Gebäude ${b.buildings} · Viertel ${b.quarterCount} (+${b.quarters}) · Regionen ${b.regions}/6 (+${b.spread})`;
+    li.append(meta);
     // Rohstoffe von Teammitgliedern sind sichtbar
     if (p.resources && p.id !== state.you) {
       li.append(el('span', { class: 'ally-resources' },
