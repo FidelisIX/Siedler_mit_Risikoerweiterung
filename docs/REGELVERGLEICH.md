@@ -37,7 +37,7 @@ Abschnittsangaben wie „[C] §6“ beziehen sich auf die Kapitel des jeweiligen
 | **Gleichstand** | – | Verteidiger gewinnt [R] §4.3 | Verteidiger gewinnt |
 | **Nach dem Sieg** | – | Einheiten ziehen ein, mindestens 1 bleibt zurück [R] §4.3 | Das Gebäude wechselt den Besitzer, die Überlebenden ziehen ein |
 | **Bewegung** | Schiffe versetzen [S] §4 | 1× pro Zug entlang eigener Gebiete [R] §4.4 | 1× pro Zug zu einem erreichbaren eigenen oder Team-Gebäude, auch über Schiffe |
-| **Befestigung** | – | – | Stationäre Truppen je Gebäude, Wachturm, Limes |
+| **Befestigung** | – | – | Stationäre Truppen je Gebäude; Wachturm (+1 im Umkreis 2, bis +2; Schutz vor Angriffen von See); Limes (schirmt Nachbarn ab) |
 | **Ausscheiden** | In [C] nicht vorgesehen (kein Kampf) | ja, die Karten gehen an den Eroberer [R] §4.3 | In der Eroberungs-Variante wählbar |
 | **Sieg** | 10 Siegpunkte, nur im eigenen Zug geprüft [C] §2, §11 | Mission, Weltherrschaft oder Hauptquartiere [R] §2, §5 | Wählbar: Punkteziel 10–20 (am Ende des eigenen Zuges), alle besiegen, optionales Rundenlimit, Abstimmung nach 150 Runden |
 | **Teams** | In [C] nicht enthalten | In [R] nicht enthalten | ja, Punkte werden addiert |

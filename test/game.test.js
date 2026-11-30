@@ -892,3 +892,47 @@ test('Streuung: Gebäude in 4 Regionen +1, in allen 6 Regionen +2', () => {
   assert.equal(b.spread, 2);
   assert.equal(game.points('p0'), b.buildings + b.quarters + 2);
 });
+
+test('Wachturm: +1 im Umkreis von 2 Feldern, zwei Türme +2, nicht mehr', () => {
+  const { game, put } = conquestGame();
+  put('0,0', 'dorf', 'p1', 0);
+  put('2,0', 'wachturm', 'p1', 0); // Abstand 2
+  assert.equal(game.defenseOf(game.getTile('0,0')).tower, 1);
+  put('3,0', 'wachturm', 'p0', 0); // fremder Turm zählt nicht
+  assert.equal(game.defenseOf(game.getTile('0,0')).tower, 1);
+  put('1,0', 'wachturm', 'p1', 0);
+  assert.equal(game.defenseOf(game.getTile('0,0')).tower, 2);
+  put('0,3', 'wachturm', 'p1', 0); // Abstand 3 – außer Reichweite
+  put('4,0', 'dorf', 'p1', 0);
+  put('5,0', 'wachturm', 'p1', 0);
+  put('6,0', 'wachturm', 'p1', 0);
+  put('7,0', 'wachturm', 'p1', 0); // drei Türme in Reichweite von 5,0/6,0 …
+  assert.equal(game.defenseOf(game.getTile('4,0')).tower, 2, '… aber höchstens +2');
+  assert.equal(game.defenseOf(game.getTile('0,0')).tower, 2);
+});
+
+test('Wachturm: Turm und Nachbargebäude sind nicht von See aus angreifbar', () => {
+  const tiles = [
+    { q: 0, r: 0, terrain: 'acker' }, { q: 1, r: 0, terrain: 'wasser' }, { q: 2, r: 0, terrain: 'acker' },
+    { q: 3, r: 0, terrain: 'acker' }, { q: 2, r: 1, terrain: 'acker' },
+    ...Array.from({ length: 12 }, (_, i) => ({ q: i - 3, r: 5, terrain: 'acker' })),
+  ];
+  const game = newGame(2, seeded(9), { kind: 'custom', map: { name: 'Bucht', tiles } });
+  game.setVariant('p0', { variant: 'eroberung' });
+  game.start('p0');
+  for (const t of game.tiles) { t.building = null; t.troops = 0; }
+  Object.assign(game, { phase: 'main', round: 3, setupQueue: [], hasRolled: true });
+  game.resetTurnLimits();
+  const put = (id, type, owner, troops = 0) => Object.assign(game.getTile(id), { building: { type, owner }, troops });
+  put('0,0', 'hafen', 'p0', 4);
+  put('1,0', 'schiff', 'p0');
+  put('2,0', 'dorf', 'p1');
+  put('-3,5', 'dorf', 'p1');
+  const harbor = game.getTile('0,0');
+  assert.equal(game.canAttack(harbor, game.getTile('2,0'), 'p0'), true, 'ohne Turm über das Schiff angreifbar');
+  put('3,0', 'wachturm', 'p1');
+  assert.equal(game.canAttack(harbor, game.getTile('2,0'), 'p0'), false, 'Nachbar eines Turms: nicht von See');
+  assert.equal(game.canAttack(harbor, game.getTile('3,0'), 'p0'), false, 'Turm selbst: nicht von See');
+  put('2,1', 'dorf', 'p0', 3);
+  assert.equal(game.canAttack(game.getTile('2,1'), game.getTile('2,0'), 'p0'), true, 'über Land weiterhin angreifbar');
+});

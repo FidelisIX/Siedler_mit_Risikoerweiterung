@@ -111,7 +111,7 @@ Der Gastgeber wählt in der Lobby die Variante **Klassisch** oder **Eroberung**.
 
   | Gebäude  | Kosten           | Punkte | Wirkung                                                                 |
   |----------|------------------|--------|-------------------------------------------------------------------------|
-  | Wachturm | 1 Holz, 2 Stein  | 0      | 2 stationäre Truppen; eigene Nachbargebäude +1 Verteidigung (nicht stapelbar) |
+  | Wachturm | 1 Holz, 2 Stein  | 0      | 2 stationäre Truppen; eigene Gebäude im Umkreis von 2 Feldern +1 Verteidigung (zwei Türme +2, nicht mehr); der Turm und seine Nachbargebäude sind nicht von See (über Schiffe) angreifbar |
   | Limes    | 1 Holz, 3 Stein  | 0      | 3 stationäre Truppen; eigene Nachbargebäude können erst angegriffen werden, wenn der Limes gefallen ist |
 
 - **Kampf:** Angreifer = eingesetzte Truppen + 1 Würfel. Verteidiger = Truppen + stationäre Truppen

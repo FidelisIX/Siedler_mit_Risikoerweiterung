@@ -1,6 +1,6 @@
 'use strict';
 
-const { buildBoard, validateCustomMap, playableCount, neighborIds, MapError, PRESETS } = require('./map');
+const { buildBoard, validateCustomMap, playableCount, neighborIds, distance, MapError, PRESETS } = require('./map');
 
 const RESOURCES = ['holz', 'stein', 'nahrung', 'erz'];
 const TERRAIN_RESOURCE = { wald: 'holz', steinbruch: 'stein', acker: 'nahrung', mine: 'erz', wasser: 'nahrung' };
@@ -77,7 +77,11 @@ const CONQUEST = {
   // Stationäre Truppen: feste Besatzung jedes Landgebäudes. Sie verteidigen nur, ziehen nie
   // mit und gehen im Kampf nicht verloren.
   stationary: { dorf: 1, stadt: 2, hafen: 1, markt: 1, monument: 1, wachturm: 2, limes: 3 },
-  towerBonus: 1, // Wachturm: +1 Verteidigung für eigene Nachbargebäude (nicht stapelbar)
+  // Wachturm: +1 Verteidigung für eigene Gebäude im Umkreis von 2 Feldern, zwei Türme stapeln bis +2.
+  // Außerdem: der Turm und seine Nachbargebäude sind nicht über Schiffe (von See) angreifbar.
+  towerBonus: 1,
+  towerRange: 2,
+  towerMaxStack: 2,
 };
 
 class GameError extends Error {}
@@ -874,9 +878,17 @@ class Game {
   defenseOf(tile) {
     const owner = tile.building.owner;
     const stationary = CONQUEST.stationary[tile.building.type] || 0;
-    const tower = this.neighbors(tile).some((n) => n.building && n.building.owner === owner && n.building.type === 'wachturm')
-      ? CONQUEST.towerBonus : 0;
+    const towers = this.tiles.filter((t) => t !== tile && t.building && t.building.owner === owner
+      && t.building.type === 'wachturm' && distance(t, tile) <= CONQUEST.towerRange).length;
+    const tower = Math.min(towers, CONQUEST.towerMaxStack) * CONQUEST.towerBonus;
     return { troops: tile.troops, stationary, tower };
+  }
+
+  // Frühwarnung: Gebäude neben einem eigenen Wachturm (und der Turm selbst) sind nicht von See aus angreifbar.
+  isCoastGuarded(tile) {
+    const owner = tile.building.owner;
+    const isTower = (t) => t.building && t.building.owner === owner && t.building.type === 'wachturm';
+    return isTower(tile) || this.neighbors(tile).some(isTower);
   }
 
   // Ein Limes schützt die eigenen Nachbargebäude: Sie können erst angegriffen werden, wenn der Limes fällt.
@@ -930,7 +942,8 @@ class Game {
     return !!target.building && target.terrain !== 'wasser' && !this.allies(target.building.owner, playerId)
       && (this.canEliminate() || this.landBuildingCount(target.building.owner) > 1)
       && !this.isShielded(target)
-      && this.reachableFrom(source, playerId).includes(target);
+      && this.reachableFrom(source, playerId).includes(target)
+      && (!this.isCoastGuarded(target) || this.neighbors(source).includes(target));
   }
 
   canMove(source, target, playerId) {
