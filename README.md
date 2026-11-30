@@ -100,7 +100,8 @@ In der Lobby stellt der Gastgeber **„Feste Teams“** ein (bis zu 3 Teams: A, 
 Der Gastgeber wählt in der Lobby die Variante **Klassisch** oder **Eroberung**. In der Eroberung gilt zusätzlich:
 
 - **Truppen** stehen auf eigenen Landgebäuden (max. 6 pro Feld). Jedes Start-Dorf beginnt mit 1 Truppe.
-  - **Rekrutieren:** 1 Nahrung + 1 Erz für 1 Truppe auf einem eigenen Landgebäude.
+  - **Rekrutieren:** 1 Nahrung + 1 Erz für 1 Truppe, nur in einer eigenen **Stadt**. Verlegen lassen sich Truppen
+    danach auf jedes eigene Landgebäude.
   - **Verlegen:** 1× pro Zug beliebig viele Truppen zu einem erreichbaren eigenen Gebäude.
   - **Angreifen:** ab Runde 3, max. 2× pro Zug, je 1 Nahrung. Ziel ist ein fremdes Landgebäude, das an das
     Ausgangsfeld grenzt oder über eine Kette **eigener Schiffe** erreichbar ist.

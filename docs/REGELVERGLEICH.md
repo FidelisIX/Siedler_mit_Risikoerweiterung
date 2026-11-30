@@ -32,7 +32,7 @@ Abschnittsangaben wie „[C] §6“ beziehen sich auf die Kapitel des jeweiligen
 | **Handel** | Nur der aktive Spieler; kein Verschenken; Bank 4:1, Häfen 3:1 / 2:1 [C] §7 | keiner | Nur der aktive Spieler, Angebot an einen Mitspieler, beide Seiten nicht leer; Bank 3:1, Markt 2:1, Team-Häfen 2:1 |
 | **Bauen** | Straße, Siedlung (Limit 5), Stadt (Limit 4), Entwicklungskarte [C] §8; Schiffe bauen und versetzen [S] §4 | Nicht vorhanden | 9 Gebäudetypen ohne Limit, Dorf → Stadt als Ausbau, Schiffe; **keine Straßen** (Reichweite über Nachbarfelder und Schiffe) |
 | **Karten** | 25 Entwicklungskarten, Größte Rittermacht, Längste Handelsstraße [C] §9, §10 | Gebietskarten mit Satztausch, Missionskarten [R] §4.2, §5.1 | **keine** |
-| **Truppen** | – | Kostenlose Verstärkung jeden Zug [R] §4.1 | Rekrutieren kostet 1 Nahrung + 1 Erz, höchstens 6 pro Feld |
+| **Truppen** | – | Kostenlose Verstärkung jeden Zug [R] §4.1 | Rekrutieren nur in eigenen Städten, kostet 1 Nahrung + 1 Erz, höchstens 6 pro Feld |
 | **Kampf** | – | Bis zu 3 gegen 2 Würfel, paarweise verglichen, beliebig oft wiederholbar [R] §4.3 | Ein Wurf pro Angriff: Truppen + 1W6 gegen Truppen + stationäre Truppen + Wachturm + 1W6; höchstens 2 Angriffe pro Zug, je 1 Nahrung; Schonfrist 2 Runden |
 | **Gleichstand** | – | Verteidiger gewinnt [R] §4.3 | Verteidiger gewinnt |
 | **Nach dem Sieg** | – | Einheiten ziehen ein, mindestens 1 bleibt zurück [R] §4.3 | Das Gebäude wechselt den Besitzer, die Überlebenden ziehen ein |

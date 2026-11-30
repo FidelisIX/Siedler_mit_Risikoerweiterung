@@ -430,15 +430,16 @@ test('Eroberung: rekrutieren, verlegen, Limits', () => {
   put('1,0', 'stadt', 'p0', 5);
   put('5,0', 'dorf', 'p1');
   put('7,0', 'dorf', 'p1');
-  game.recruit('p0', { tileId: '0,0' });
-  assert.equal(game.getTile('0,0').troops, 1);
-  assert.equal(game.players[0].resources.erz, 19);
+  assert.throws(() => game.recruit('p0', { tileId: '0,0' }), /nur in eigenen Städten/);
+  assert.deepEqual(game.militaryOptions('p0').recruit, ['1,0'], 'nur die Stadt steht zur Wahl');
   game.recruit('p0', { tileId: '1,0' });
+  assert.equal(game.getTile('1,0').troops, 6);
+  assert.equal(game.players[0].resources.erz, 19);
   assert.throws(() => game.recruit('p0', { tileId: '1,0' }), /Maximal 6/);
   assert.throws(() => game.recruit('p0', { tileId: '5,0' }), GameError);
 
-  game.moveTroops('p0', { from: '1,0', to: '0,0', count: 3 });
-  assert.equal(game.getTile('0,0').troops, 4);
+  game.moveTroops('p0', { from: '1,0', to: '0,0', count: 3 }); // verlegen geht auf jedes Landgebäude
+  assert.equal(game.getTile('0,0').troops, 3);
   assert.throws(() => game.moveTroops('p0', { from: '0,0', to: '1,0', count: 1 }), /Keine Verlegung/);
 });
 

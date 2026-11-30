@@ -441,7 +441,7 @@ function renderActions() {
   } else if (buildMode) {
     hint.textContent = `Wähle ein markiertes Feld für: ${state.buildings[buildMode].name}. (Nochmal klicken zum Abbrechen)`;
   } else if (milMode === 'recruit') {
-    hint.textContent = 'Wähle ein eigenes Gebäude, auf dem eine Truppe ausgehoben wird.';
+    hint.textContent = 'Wähle eine eigene Stadt, in der eine Truppe ausgehoben wird.';
   } else if (milMode && !milSource) {
     hint.textContent = milMode === 'attack' ? 'Wähle das Feld, von dem aus du angreifst.' : 'Wähle das Feld, von dem Truppen abziehen.';
   } else if (milMode) {

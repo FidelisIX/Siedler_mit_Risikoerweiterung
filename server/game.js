@@ -954,7 +954,10 @@ class Game {
   recruit(playerId, payload) {
     const player = this.requireConquest(playerId);
     const tile = this.getTile(payload && payload.tileId);
-    if (!this.isGarrison(tile, playerId)) throw new GameError('Truppen können nur auf eigenen Landgebäuden stehen.');
+    // Ausgehoben werden Truppen nur in eigenen Städten; verlegen lassen sie sich danach auf jedes Landgebäude.
+    if (!this.isGarrison(tile, playerId) || tile.building.type !== 'stadt') {
+      throw new GameError('Truppen können nur in eigenen Städten ausgehoben werden.');
+    }
     if (tile.troops >= CONQUEST.maxGarrison) throw new GameError(`Maximal ${CONQUEST.maxGarrison} Truppen pro Feld.`);
     if (!canAfford(player.resources, CONQUEST.recruitCost)) throw new GameError('Nicht genug Rohstoffe.');
     for (const [res, n] of Object.entries(CONQUEST.recruitCost)) player.resources[res] -= n;
@@ -1067,7 +1070,9 @@ class Game {
       };
     }
     return {
-      recruit: canRecruit ? garrisons.filter((t) => t.troops < CONQUEST.maxGarrison).map((t) => t.id) : [],
+      recruit: canRecruit
+        ? garrisons.filter((t) => t.building.type === 'stadt' && t.troops < CONQUEST.maxGarrison).map((t) => t.id)
+        : [],
       sources,
     };
   }
