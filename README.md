@@ -208,6 +208,7 @@ das für etwa 8 gleichzeitig aktive Räume.
 - [docs/OFFENE_AUFGABEN.md](docs/OFFENE_AUFGABEN.md) – To-dos außerhalb des Codes (z. B. Token einrichten)
 - [docs/BUGS.md](docs/BUGS.md) – bekannte Fehler und Einschränkungen
 - [docs/FEATURE_REQUESTS.md](docs/FEATURE_REQUESTS.md) – Wünsche und Ideen
+- [docs/REGELVERGLEICH.md](docs/REGELVERGLEICH.md) – Regelstruktur im Vergleich mit Catan und Risiko (mit Verweisen auf die Recherche-Dokumente)
 
 ## Struktur
 
