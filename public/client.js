@@ -391,9 +391,9 @@ function renderPlayers() {
     const team = `${p.team ? `[${p.team}] ` : ''}${p.bot ? '🤖 ' : ''}`;
     li.append(dot, el('span', {}, `${team}${p.id === state.hostId ? '👑 ' : ''}${p.name}${p.id === state.you ? ' (du)' : ''}${status}`));
     const b = p.pointsBreakdown;
-    const bonus = [b.quarters ? `🏘️+${b.quarters}` : '', b.spread ? `🗺️+${b.spread}` : ''].filter(Boolean).join(' ');
-    const meta = el('span', { class: 'meta' }, `${p.points} Pkt${bonus ? ` (${bonus})` : ''} · ${p.resourceCount} Rohst.${p.hasMarkt ? ' · ⚖️' : ''}`);
-    meta.title = `Gebäude ${b.buildings} · Viertel ${b.quarterCount} (+${b.quarters}) · Regionen ${b.regions}/6 (+${b.spread})`;
+    const bonus = b.spread ? ` (🗺️+${b.spread})` : '';
+    const meta = el('span', { class: 'meta' }, `${p.points} Pkt${bonus} · ${p.resourceCount} Rohst.${p.hasMarkt ? ' · ⚖️' : ''}`);
+    meta.title = `Gebäude ${b.buildings} · Regionen ${b.regions}/6 (Streuung +${b.spread})`;
     li.append(meta);
     // Rohstoffe von Teammitgliedern sind sichtbar
     if (p.resources && p.id !== state.you) {

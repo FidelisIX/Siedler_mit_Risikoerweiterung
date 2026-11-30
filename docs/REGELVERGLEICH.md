@@ -1,6 +1,6 @@
 # Regelvergleich: Archipel – Catan – Risiko
 
-Stand: 2026-11-30, Archipel-Code auf `main` (Commit `bc838ab`). Vergleich der **Regelstrukturen**, nicht der Inhalte
+Stand: 2026-11-30, Archipel-Code auf `main` (nach Positionsspiel, Truppen nur in Städten, stärkerem Wachturm). Vergleich der **Regelstrukturen**, nicht der Inhalte
 im Detail. Bei Regeländerungen in Archipel diese Datei mit anpassen.
 
 ## Quellen
@@ -24,10 +24,11 @@ Abschnittsangaben wie „[C] §6“ beziehen sich auf die Kapitel des jeweiligen
 |---|---|---|---|
 | **Spielerzahl** | 3–4 [C] (Titel) | 2–5; zu zweit nur als Duell mit neutraler Armee [R] §2, §5.2 | 2–6, dazu Computergegner |
 | **Karte** | Hexfelder, Gebäude auf Kreuzungen, Straßen auf Wegen, variabler Aufbau [C] §1, §3; Meerfelder nur mit Seefahrer [S] §1 | 42 feste Gebiete in 6 Kontinenten [R] §1, §6 | Hexfelder, Gebäude **auf** den Feldern; zufällige Inselgruppen, Vorlagen, Karteneditor; Wasser |
-| **Gebietseinteilung** | – | Kontinente mit Verstärkungsbonus bei vollständigem Besitz [R] §4.1 | 6 Regionen, automatisch gleich groß, nur für die Rohstoffe |
+| **Gebietseinteilung** | – | Kontinente mit Verstärkungsbonus bei vollständigem Besitz [R] §4.1 | 6 Regionen, automatisch gleich groß; Streuungs-Bonus +1/+2 Punkte für Gebäude in 4/6 Regionen |
+| **Platzwahl** | Zahlenchips machen Felder unterschiedlich ertragreich [C] §5 | Kontinentboni [R] §4.1 | Feldqualität karg/normal/reich, je Region gleich verteilt |
 | **Aufbau** | Schlangenreihenfolge, 2 Siedlungen + Straßen, Abstandsregel, Startrohstoffe von der 2. Siedlung [C] §3.3 | Gebiete verteilt oder gewählt, 25–40 Start-Infanterie [R] §3 | Schlangenreihenfolge, 2 Start-Dörfer, Abstandsregel; feste Startrohstoffe |
 | **Zugablauf** | Würfeln → Handeln/Bauen/Karte in beliebiger Reihenfolge; DE 2015: feste Reihenfolge [C] §4 | Verstärken → Angreifen → Truppen bewegen [R] §4 | Würfeln → Bauen/Handeln/Militär beliebig → Zugende |
-| **Einnahmen** | Augensumme 2W6, Zahlenchips; Siedlung 1, Stadt 2 [C] §5 | Keine Würfel: max(3, Gebiete/3) + Kontinentbonus + Kartensätze [R] §4.1 | Regionswürfel + Geländewürfel in jedem Zug; Dorf 1, Stadt 2, bei doppeltem Treffer doppelt |
+| **Einnahmen** | Augensumme 2W6, Zahlenchips; Siedlung 1, Stadt 2 [C] §5 | Keine Würfel: max(3, Gebiete/3) + Kontinentbonus + Kartensätze [R] §4.1 | Regionswürfel + Geländewürfel in jedem Zug; Ertrag nach Feldqualität (Dorf 1–2, Stadt 1–3), bei doppeltem Treffer doppelt |
 | **Störmechanik** | Bei 7: Handlimit 7, Räuber blockiert Feld und raubt [C] §6; Seeräuber [S] §5 | – | **keine** |
 | **Handel** | Nur der aktive Spieler; kein Verschenken; Bank 4:1, Häfen 3:1 / 2:1 [C] §7 | keiner | Nur der aktive Spieler, Angebot an einen Mitspieler, beide Seiten nicht leer; Bank 3:1, Markt 2:1, Team-Häfen 2:1 |
 | **Bauen** | Straße, Siedlung (Limit 5), Stadt (Limit 4), Entwicklungskarte [C] §8; Schiffe bauen und versetzen [S] §4 | Nicht vorhanden | 9 Gebäudetypen ohne Limit, Dorf → Stadt als Ausbau, Schiffe; **keine Straßen** (Reichweite über Nachbarfelder und Schiffe) |
@@ -61,7 +62,7 @@ Abschnittsangaben wie „[C] §6“ beziehen sich auf die Kapitel des jeweiligen
 - Ein Kampfwurf mit Summen statt paarweisem Würfelvergleich
 - Stationäre Besatzungen und Befestigungsgebäude
 
-**Nur in Archipel:** Teams, Karteneditor mit asymmetrischen Inseln, Fischerei, wählbare Siegbedingungen mit Abstimmung,
+**Nur in Archipel:** Feldqualität und Streuungs-Bonus, Teams, Karteneditor mit asymmetrischen Inseln, Fischerei, wählbare Siegbedingungen mit Abstimmung,
 Computergegner, Statistik, Raumsicherung über Neustarts.
 
 **Nur in den Vorlagen:** Kartenmechaniken (Entwicklungs-, Gebiets- und Missionskarten), Störmechaniken (Räuber,

@@ -38,6 +38,28 @@ Wünsche und Ideen für neue Funktionen. Neue Einträge oben bei „Offen“ erg
 
 ## Umgesetzt
 
+### F-017: Wachturm aufwerten
+- **Gewünscht:** 2026-11-30, Simon („Wachtürme sind im Moment noch ziemlich nutzlos“); gewählt: Vorschläge A + C
+- **Status:** Umgesetzt
+- **Umsetzung:** +1 Verteidigung für eigene Gebäude im Umkreis von 2 Feldern (vorher nur Nachbarn), zwei Türme
+  stapeln bis +2. Der Turm und seine Nachbargebäude sind nicht über Schiffe angreifbar. Tests: `test/game.test.js`.
+
+### F-016: Truppen nur in Städten ausheben
+- **Gewünscht:** 2026-11-30, Simon
+- **Status:** Umgesetzt
+- **Umsetzung:** Rekrutieren nur in eigenen Städten; Verlegen weiterhin auf jedes eigene Landgebäude.
+
+### F-015: Positionsspiel – Platzwahl soll zählen
+- **Gewünscht:** 2026-11-30, Simon (Platzwahl als wichtigstes Ziel; Bauen auf Kreuzungen, Straßen und 2W6-Augensumme
+  wurden bewusst nicht übernommen, siehe docs/REGELVERGLEICH.md)
+- **Status:** Umgesetzt
+- **Umsetzung:**
+  - Feldqualität karg/normal/reich, je Region gleich viele reiche und karge Felder; Dorf/Hafen 1/1/2, Stadt 1/2/3.
+  - Streuungs-Bonus: +1 Punkt ab 4 Regionen, +2 bei allen 6.
+  - Viertel-Bonus (+1 je Dreieck aus drei eigenen Gebäuden) wurde gebaut und wieder **entfernt**: In 200 Bot-Partien
+    brachte er Siegern im Schnitt 3,3 und bis zu 10 Punkte und überwog alles andere (Entscheidung Simon, 2026-11-30).
+  - Bots bevorzugen reiche Felder. Tests: `test/game.test.js` (Positionsspiel).
+
 ### F-014: Computergegner zum automatisierten Testen
 - **Gewünscht:** 2026-11-12, Simon („keine besondere Strategie, sollen dienen, um Spielfunktionen automatisiert
   testen zu können“)

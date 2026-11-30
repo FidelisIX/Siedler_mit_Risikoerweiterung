@@ -709,7 +709,7 @@ test('Teams: Punkte werden addiert, Ziel wächst mit der Teamgröße', () => {
   assert.equal(game.teamTarget('team:A'), 20);
   assert.equal(game.teamTarget('team:B'), 10);
   const free = game.tiles.filter((t) => !t.building && game.isPlayable(t));
-  // Team A knapp unter das Ziel bringen (Viertel- und Streuungs-Bonus zählen mit)
+  // Team A knapp unter das Ziel bringen (Streuungs-Bonus zählt mit)
   let next = 0;
   while (game.teamPoints('team:A') < 19) {
     free[next].building = { type: 'monument', owner: 'p2' };
@@ -830,7 +830,7 @@ test('Sicherung mit alten Gebäudenamen (siedlung/gut) wird beim Laden umgerechn
   assert.deepEqual(restored.players[0].stats.built, { dorf: 2, stadt: 1 });
 });
 
-// ---------- Positionsspiel: Feldqualität, Viertel, Streuung ----------
+// ---------- Positionsspiel: Feldqualität, Streuung ----------
 
 test('Feldqualität: jede Region hat gleich viele reiche und karge Felder, Wasser/Ödland keine Qualität', () => {
   for (const choice of [{ kind: 'random' }, { kind: 'kontinent' }, { kind: 'preset', id: 'lagune' }]) {
@@ -859,23 +859,6 @@ test('Feldqualität: Dorf und Hafen ½ (aufgerundet), Stadt voll; ohne Qualität
   assert.equal(prod('markt', 3), 0);
 });
 
-test('Viertel: drei gegenseitig benachbarte eigene Landgebäude geben +1 Punkt je Dreieck', () => {
-  const tiles = Array.from({ length: 30 }, (_, i) => ({ q: i % 6, r: Math.floor(i / 6), terrain: 'acker' }));
-  const game = newGame(2, seeded(1), { kind: 'custom', map: { name: 'Feld', tiles } });
-  game.start('p0');
-  for (const t of game.tiles) t.building = null;
-  const put = (id, owner = 'p0', type = 'dorf') => { game.getTile(id).building = { type, owner }; };
-  put('0,0'); put('1,0');
-  assert.equal(game.pointsBreakdown('p0').quarterCount, 0);
-  put('0,1'); // (0,0), (1,0), (0,1) sind gegenseitig benachbart
-  assert.equal(game.pointsBreakdown('p0').quarterCount, 1);
-  put('1,1'); // Raute = zwei Dreiecke
-  assert.equal(game.pointsBreakdown('p0').quarterCount, 2);
-  put('2,0', 'p1'); // fremde Gebäude zählen nicht
-  assert.equal(game.pointsBreakdown('p0').quarterCount, 2);
-  assert.equal(game.points('p0'), 4 + 2);
-});
-
 test('Streuung: Gebäude in 4 Regionen +1, in allen 6 Regionen +2', () => {
   const game = newGame(2);
   game.start('p0');
@@ -890,7 +873,7 @@ test('Streuung: Gebäude in 4 Regionen +1, in allen 6 Regionen +2', () => {
   const b = game.pointsBreakdown('p0');
   assert.equal(b.regions, 6);
   assert.equal(b.spread, 2);
-  assert.equal(game.points('p0'), b.buildings + b.quarters + 2);
+  assert.equal(game.points('p0'), b.buildings + 2);
 });
 
 test('Wachturm: +1 im Umkreis von 2 Feldern, zwei Türme +2, nicht mehr', () => {

@@ -28,13 +28,24 @@ Client: reines HTML/CSS/JavaScript mit SVG-Hexkarte. Der Server prüft alle Spie
   - Gebäude in der gewürfelten Region produzieren.
   - Gebäude auf dem gewürfelten Gelände produzieren (überall auf der Karte).
   - Trifft beides zu: doppelt. Bei **Stern** produziert nur die gewürfelte Region, dafür doppelt.
+- **Feldqualität (Platzwahl):** Jedes bebaubare Landfeld ist karg (●), normal (●●) oder reich (●●●). Jede Region hat
+  gleich viele reiche und karge Felder (je etwa ein Viertel). Ertrag pro Treffer:
+
+  | Qualität | Dorf / Hafen | Stadt |
+  |----------|--------------|-------|
+  | karg     | 1            | 1     |
+  | normal   | 1            | 2     |
+  | reich    | 2            | 3     |
+
+- **Streuungs-Bonus:** Gebäude in mindestens 4 der 6 Regionen +1 Punkt, in allen 6 Regionen +2 Punkte
+  (Anzeige 🗺️ in der Spielerliste).
 - **Gebäude** (ein Gebäude pro Feld):
 
   | Gebäude   | Kosten                              | Punkte | Wo?                                          | Wirkung                       |
   |-----------|-------------------------------------|--------|----------------------------------------------|-------------------------------|
-  | Dorf      | 1 Holz, 1 Stein, 1 Nahrung          | 1      | Land                                         | produziert 1                  |
-  | Stadt     | 2 Nahrung, 2 Erz                    | 2      | Ausbau eines eigenen Dorfes                  | produziert 2                  |
-  | Hafen     | 2 Holz, 1 Stein, 1 Nahrung          | 1      | Land an der Küste                            | produziert 1, Ausgangspunkt für Schiffe |
+  | Dorf      | 1 Holz, 1 Stein, 1 Nahrung          | 1      | Land                                         | produziert 1–2 (Feldqualität) |
+  | Stadt     | 2 Nahrung, 2 Erz                    | 2      | Ausbau eines eigenen Dorfes                  | produziert 1–3 (Feldqualität) |
+  | Hafen     | 2 Holz, 1 Stein, 1 Nahrung          | 1      | Land an der Küste                            | produziert 1–2, Ausgangspunkt für Schiffe |
   | Markt     | 2 Holz, 1 Stein                     | 1      | Land oder Ödland                             | Banktausch 2:1 statt 3:1      |
   | Monument  | 1 Holz, 2 Stein, 1 Nahrung, 2 Erz   | 3      | Land oder Ödland                             | –                             |
   | Schiff    | 1 Holz, 1 Erz                       | 0      | Wasser neben eigenem Hafen oder Schiff       | Reichweite zu anderen Inseln  |
