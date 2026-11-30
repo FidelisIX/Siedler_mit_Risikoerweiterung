@@ -339,10 +339,6 @@ function renderBoard() {
     const title = svg('title', {}, tileTitle(tile, terrain));
     g.append(title, svg('polygon', { points: Hex.corners(x, y), fill: terrain.color }));
     if (tile.region) g.append(svg('text', { x, y: y - HEX_SIZE * 0.52, 'text-anchor': 'middle', class: 'region-label' }, tile.region));
-    // Feldqualität als Punkte am unteren Rand: ● karg, ●● normal, ●●● reich
-    if (tile.quality) {
-      g.append(svg('text', { x, y: y + HEX_SIZE * 0.82, 'text-anchor': 'middle', class: `quality-label q${tile.quality}` }, '●'.repeat(tile.quality)));
-    }
     if (tile.building) {
       const owner = playerById(tile.building.owner);
       g.append(svg('circle', { cx: x, cy: y + 6, r: HEX_SIZE * 0.58, fill: owner.color, stroke: '#fff', 'stroke-width': 3 }));
@@ -355,6 +351,10 @@ function renderBoard() {
       }
     } else if (terrain.icon) {
       g.append(svg('text', { x, y: y + 17, 'text-anchor': 'middle', 'font-size': 36, class: 'icon' }, terrain.icon));
+    }
+    // Feldqualität als Punkte am unteren Rand (über dem Gebäude gezeichnet): ● karg, ●● normal, ●●● reich
+    if (tile.quality) {
+      g.append(svg('text', { x, y: y + HEX_SIZE * 0.9, 'text-anchor': 'middle', class: `quality-label q${tile.quality}` }, '●'.repeat(tile.quality)));
     }
     if (targets.has(tile.id)) g.addEventListener('click', () => onTileClick(tile));
     return g;
